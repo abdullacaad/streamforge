@@ -1,0 +1,29 @@
+groups:
+  - name: streamforge-alerts
+    rules:
+      - alert: StreamForgeDLQGrowth
+        expr: increase(streamforge_worker_orders_dead_lettered_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StreamForge orders are entering the dead-letter queue"
+          description: "The worker dead-letter counter increased during the last five minutes."
+
+      - alert: StreamForgePublishFailures
+        expr: increase(streamforge_publish_failures_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StreamForge publish failures detected"
+          description: "A publish-failure metric increased during the last five minutes. Ensure the API or producer exports streamforge_publish_failures_total."
+
+      - alert: StreamForgeWorkerDown
+        expr: up{job="streamforge-worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "StreamForge worker metrics endpoint is unavailable"
+          description: "Prometheus cannot scrape worker:9101."

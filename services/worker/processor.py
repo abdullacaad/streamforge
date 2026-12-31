@@ -8,6 +8,7 @@ from enum import StrEnum
 
 from pydantic import ValidationError
 
+from services.worker import metrics as worker_metrics
 from services.worker.store import IdempotencyStore
 from shared.broker import Producer
 from shared.events import (
@@ -46,6 +47,7 @@ class Worker:
 
         key = f"order.created:{event.order_id}"
         if self.store.seen(key):
+            worker_metrics.record_duplicate()
             return Result.DUPLICATE
 
         order_id = event.order_id
@@ -66,6 +68,7 @@ class Worker:
             await self.producer.publish(output.event_type, str(order_id), serialize(output))
         # Marked only after every publish succeeded: at-least-once delivery.
         self.store.mark(key)
+        worker_metrics.record_processed()
         return Result.PROCESSED
 
     async def dead_letter(self, raw: bytes, reason: str) -> Result:
@@ -76,4 +79,5 @@ class Worker:
         }
         await self.producer.publish(DLQ_TOPIC, "invalid", json.dumps(envelope).encode())
         log.warning("dead-lettered message: %s", reason)
+        worker_metrics.record_dead_lettered()
         return Result.DEAD_LETTERED
