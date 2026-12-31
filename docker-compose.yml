@@ -1,0 +1,75 @@
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:${KAFKA_EXTERNAL_PORT:-19092}
+    ports:
+      - "127.0.0.1:${KAFKA_EXTERNAL_PORT:-19092}:19092"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -Eq 'Healthy:.+true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  topic-init:
+    image: redpandadata/redpanda:v24.2.7
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        for t in order.created payment.authorized inventory.reserved order.completed orders.dlq; do
+          if ! rpk topic list -X brokers=redpanda:9092 | awk '{print $$1}' | grep -Fxq "$$t"; then
+            rpk topic create "$$t" -X brokers=redpanda:9092
+          fi
+        done
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      BROKER: kafka
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      IDEMPOTENCY_DB: /data/worker.db
+    volumes:
+      - worker-data:/data
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-m", "services.worker.heartbeat"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    init: true
+    restart: unless-stopped
+
+volumes:
+  redpanda-data:
+  worker-data:
