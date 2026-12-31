@@ -5,9 +5,9 @@ Event-driven order-processing platform (Redpanda/Kafka-compatible, local/free). 
 | Step | Scope | AI used | Status |
 |---|---|---|---|
 | 1 | API producer, worker consumer, event schemas, idempotency, DLQ, tests | Claude (chat f1fca50e) | Complete, verified locally: 20 pytest, ruff check+format clean |
-| 2 | Docker Compose full stack + Redpanda, Dockerfiles, smoke script | Claude (same chat) | Prompted 31 Dec 2026 evening |
-| 3 | Schema contracts, retries, DLQ replay | - | Planned |
-| 4 | Prometheus/Grafana, structured logging | - | Planned |
+| 2 | Docker Compose full stack + Redpanda, Dockerfiles, smoke script | Claude (same chat) | Complete, verified locally: 24 pytest, ruff clean, smoke.sh syntax ok; Docker stack not run locally. Repo github.com/abdullacaad/streamforge head 20c818e |
+| 3 | Retries/backoff, DLQ replay, API idempotency, schema contracts | Gemini (Claude limit until 1 Jan 12:50 AM; Gemini ZIP reconstructed incompatible files, salvaged retry module and integrated manually) | Complete, verified locally: 30 pytest, ruff clean |
+| 4 | Prometheus/Grafana, structured logging, worker metrics | ChatGPT (rotation) | Prompted 31 Dec 2026 evening |
 | 5 | Kubernetes manifests / Helm | - | Planned |
 | 6 | GitHub Actions CI + GHCR | - | Planned |
 | 7 | Streamlit event-flow dashboard, final README/runbook | - | Planned |

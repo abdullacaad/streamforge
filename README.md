@@ -50,3 +50,9 @@ file: it shows the process's event loop is running, not that messages are being 
 Without `make`, run the commands listed in `Makefile` directly.
 
 API only, without a broker: `BROKER=memory uvicorn services.api.main:app`
+
+## Reliability (step 3)
+- Publish retries: exponential backoff with jitter (`shared/retry.py`, 3 attempts), async variant used by the API.
+- API idempotency: send `Idempotency-Key` on POST /orders; a repeated key returns the same order without publishing again (in-memory store, per process).
+- DLQ replay: export DLQ envelopes as JSON lines, review with `python -m scripts.replay_dlq dlq.jsonl` (dry-run), then `--apply` with KAFKA_BOOTSTRAP_SERVERS set to republish original bytes to order.created. Worker idempotency de-duplicates already-processed orders.
+- Schema contracts: event JSON fields and version=1 pinned by tests.
