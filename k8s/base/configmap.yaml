@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: streamforge-config
+  namespace: streamforge
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "redpanda:9092"
+  KAFKA_ORDER_TOPIC: "orders"
+  KAFKA_DLQ_TOPIC: "orders.dlq"
+  LOG_LEVEL: "INFO"

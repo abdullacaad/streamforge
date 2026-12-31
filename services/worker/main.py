@@ -22,7 +22,7 @@ async def run() -> None:
         auto_offset_reset="earliest",
     )
     store = SqliteStore(os.getenv("IDEMPOTENCY_DB", "worker.db"))
-    start_metrics_server(int(os.getenv("WORKER_METRICS_PORT", "9100")))
+    start_metrics_server(int(os.getenv("WORKER_METRICS_PORT", "9101")))
     heartbeat = None
     try:
         await producer.start()
