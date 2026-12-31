@@ -9,5 +9,5 @@ Event-driven order-processing platform (Redpanda/Kafka-compatible, local/free). 
 | 3 | Retries/backoff, DLQ replay, API idempotency, schema contracts | Gemini (Claude limit until 1 Jan 12:50 AM; Gemini ZIP reconstructed incompatible files, salvaged retry module and integrated manually) | Complete, verified locally: 30 pytest, ruff clean |
 | 4 | Prometheus/Grafana, structured logging, worker metrics | ChatGPT (chat 6b36756d) | Complete, verified locally: 34 pytest, ruff clean, dashboard JSON valid; metrics wired into worker, JSON logging in worker main. Live Prometheus/Grafana not run |
 | 5 | Kubernetes manifests / Helm | ChatGPT (same chat) | Complete, YAML parsed locally (17 files), 34 pytest; helm/kustomize/cluster not run locally (no kubectl/helm) |
-| 6 | GitHub Actions CI + GHCR | ChatGPT | Prompted 31 Dec 2026 evening |
-| 7 | Streamlit event-flow dashboard, final README/runbook | - | Planned |
+| 6 | GitHub Actions CI + GHCR | ChatGPT | Workflow added via GitHub web commit 99e8761, CI run #1 queued; result pending verification |
+| 7 | Streamlit event-flow dashboard, final README/runbook | ChatGPT | Complete, verified locally: 41 pytest, ruff clean; dashboard simulated data labelled, Streamlit/Docker/cluster not run locally |
